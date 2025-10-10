@@ -1,7 +1,7 @@
 # misaem.jl
 
 [![Build Status](https://github.com/ChristopheMuller/misaem.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/ChristopheMuller/misaem.jl/actions/workflows/CI.yml?query=branch%3Amain)
-[![](https://img.shields.io/badge/version-v0.1.0-blue)](https://github.com/ChristopheMuller/misaem.jl/releases)
+[![](https://img.shields.io/badge/version-v1.0.0-blue)](https://github.com/ChristopheMuller/misaem.jl/releases)
 [![](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 
