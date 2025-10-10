@@ -92,17 +92,19 @@ function check_X_y(X::AbstractMatrix, y::Union{AbstractVector, Nothing}=nothing;
     end
     
     X_copy = Matrix{Float64}(X)
-    y_copy = y === nothing ? nothing : Vector{Int}(y)
-    
+    y_copy = y === nothing ? nothing : copy(y)
+
     if y_copy !== nothing
         if any(ismissing, y_copy) || any(isnan, y_copy)
             throw(ArgumentError("No missing data allowed in response variable y"))
         end
-        
+
         unique_y = unique(y_copy)
-        if length(unique_y) != 2 || !issetequal(unique_y, [0, 1])
+        if length(unique_y) > 2 || !all(val -> val in (0.0, 1.0), unique_y)
             throw(ArgumentError("y must be binary with values 0 and 1."))
         end
+
+        y_copy = Vector{Int}(y_copy)
     end
     
     if all(isnan, X_copy)
@@ -491,8 +493,8 @@ function likelihood_saem(rng::AbstractRNG, beta::AbstractVector, mu::AbstractVec
             lh_mis = 0.0
             for m in 1:nmcmc
                 # Generate missing values
-                x1_sample = mu_cond + randn(rng, length(miss_col))' * cholesky(sigma_cond).L'
-                
+                x1_sample = mu_cond + cholesky(Hermitian(sigma_cond)).L * randn(rng, length(miss_col))
+
                 # Complete the observation
                 xi_complete = copy(xi)
                 xi_complete[miss_col] = x1_sample
