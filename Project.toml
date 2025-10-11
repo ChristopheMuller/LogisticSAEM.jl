@@ -1,7 +1,7 @@
-name = "MiSAEM"
+name = "LogisticSAEM"
 uuid = "262e3ab3-471d-4025-88c1-a54caa1d773a"
 authors = ["Christophe Muller"]
-version = "1.0.1"
+version = "1.0.2"
 
 [deps]
 Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"

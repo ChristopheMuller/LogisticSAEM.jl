@@ -1,4 +1,4 @@
-using MiSAEM
+using LogisticSAEM
 using Test
 using GLM
 using Statistics
@@ -66,7 +66,7 @@ end
 
 
 
-@testset "MiSAEM.jl" begin
+@testset "LogisticSAEM.jl" begin
 
     # Generate data once for all tests
     n, p = 600, 5
@@ -94,31 +94,31 @@ end
     @testset "check_X_y Validation" begin
         # Error for non-binary y
         y_non_binary = rand(n)
-        @test_throws ArgumentError MiSAEM.check_X_y(X_complete, y_non_binary)
+        @test_throws ArgumentError LogisticSAEM.check_X_y(X_complete, y_non_binary)
 
         # Error for missing values in y
         y_with_missing = Vector{Union{Bool, Missing}}(y)
         y_with_missing[1] = missing
-        @test_throws ArgumentError MiSAEM.check_X_y(X_complete, y_with_missing)
+        @test_throws ArgumentError LogisticSAEM.check_X_y(X_complete, y_with_missing)
 
         # Error for column with all NaNs
         X_bad_col = copy(X_complete)
         X_bad_col[:, 1] .= NaN
-        @test_throws ArgumentError MiSAEM.check_X_y(X_bad_col, y)
+        @test_throws ArgumentError LogisticSAEM.check_X_y(X_bad_col, y)
 
         # Warning for row with all NaNs
         X_bad_row = copy(X_complete)
         X_bad_row[1, :] .= NaN
-        X_out, y_out = @test_logs (:warn, r"rows with all NaN values in X have been removed") MiSAEM.check_X_y(X_bad_row, y)
+        X_out, y_out = @test_logs (:warn, r"rows with all NaN values in X have been removed") LogisticSAEM.check_X_y(X_bad_row, y)
         @test size(X_out, 1) == n - 1
         @test length(y_out) == n - 1
     end
 
     # --- Test Suite 3: Fit on Complete Data ---
     @testset "Fit on Complete Data (should match GLM)" begin
-        # Fit with MiSAEM
+        # Fit with LogisticSAEM
         model_complete = SAEMLogisticRegression(random_state=42, var_cal=true, ll_obs_cal=true)
-        MiSAEM.fit!(model_complete, X_complete, y)
+        LogisticSAEM.fit!(model_complete, X_complete, y)
 
         # Fit with standard GLM for comparison
         glm_model = glm(hcat(ones(n), X_complete), y, Binomial(), LogitLink())
@@ -130,8 +130,8 @@ end
         @test model_complete.n_iterations == 0
         
         # Coefficients should be very close to GLM's results
-        MiSAEM_coefs = vcat(model_complete.intercept, model_complete.coef)
-        @test isapprox(MiSAEM_coefs, glm_coefs, atol=1e-6)
+        LogisticSAEM_coefs = vcat(model_complete.intercept, model_complete.coef)
+        @test isapprox(LogisticSAEM_coefs, glm_coefs, atol=1e-6)
 
         # Standard errors should also be very close
         @test isapprox(model_complete.std_err, glm_stderrs, atol=1e-5)
@@ -143,7 +143,7 @@ end
     # --- Test Suite 4: Fit on Data with Missing Values ---
     @testset "Fit on Data with Missing Values" begin
         model_missing = SAEMLogisticRegression(random_state=42, maxruns=2000, var_cal=true, ll_obs_cal=true)
-        MiSAEM.fit!(model_missing, X_missing, y)
+        LogisticSAEM.fit!(model_missing, X_missing, y)
 
         # Algorithm should converge
         @test model_missing.converged
@@ -163,10 +163,10 @@ end
     # --- Test Suite 5: Reproducibility ---
     @testset "Reproducibility with random_state" begin
         model1 = SAEMLogisticRegression(random_state=123, maxruns=50)
-        MiSAEM.fit!(model1, X_missing, y, progress_bar=false)
+        LogisticSAEM.fit!(model1, X_missing, y, progress_bar=false)
 
         model2 = SAEMLogisticRegression(random_state=123, maxruns=50)
-        MiSAEM.fit!(model2, X_missing, y, progress_bar=false)
+        LogisticSAEM.fit!(model2, X_missing, y, progress_bar=false)
 
         # All key results should be identical
         @test model1.coef == model2.coef
@@ -179,7 +179,7 @@ end
     @testset "Prediction Functions" begin
         # First, fit a model to use for predictions
         model = SAEMLogisticRegression(random_state=42, maxruns=100)
-        MiSAEM.fit!(model, X_missing, y, progress_bar=false)
+        LogisticSAEM.fit!(model, X_missing, y, progress_bar=false)
         
         # Create some new test data
         X_test_complete, _, X_test_missing, _, _, _ = generate_test_data(50, p, seed=101)
@@ -188,18 +188,18 @@ end
         rows_at_least_one_observed = findall(x -> x < p, count_nan_per_row)
         
         # Test predict_proba on data with missing values
-        probs = MiSAEM.predict_proba(model, X_test_missing, method=:map)
+        probs = LogisticSAEM.predict_proba(model, X_test_missing, method=:map)
         @test size(probs) == (length(rows_at_least_one_observed), 2)
         @test all(0 .<= probs .<= 1)
         @test all(isapprox.(sum(probs, dims=2), 1.0))
 
         # Test predict on data with missing values
-        preds = MiSAEM.predict(model, X_test_missing)
+        preds = LogisticSAEM.predict(model, X_test_missing)
         @test length(preds) == length(rows_at_least_one_observed)
         @test all(p -> p in (0, 1), preds)
         
         # Test prediction on complete data (should be faster)
-        probs_complete = MiSAEM.predict_proba(model, X_test_complete)
+        probs_complete = LogisticSAEM.predict_proba(model, X_test_complete)
         @test size(probs_complete) == (50, 2)
         @test all(isapprox.(sum(probs_complete, dims=2), 1.0))
     end
@@ -215,10 +215,10 @@ end
         X_missing_test = X_missing[801:end, :]
 
         model_for_auc = SAEMLogisticRegression(random_state=42, maxruns=300)
-        MiSAEM.fit!(model_for_auc, X_missing_train, y_train, progress_bar=false)
+        LogisticSAEM.fit!(model_for_auc, X_missing_train, y_train, progress_bar=false)
 
         # 3. Get the predicted probabilities for the positive class (class 1).
-        probs = MiSAEM.predict_proba(model_for_auc, X_missing_test)
+        probs = LogisticSAEM.predict_proba(model_for_auc, X_missing_test)
         scores = probs[:, 2] # We only need the scores for the positive class.
 
         # 4. Calculate the Area Under the ROC Curve (AUC).

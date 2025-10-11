@@ -1,4 +1,4 @@
-module MiSAEM
+module LogisticSAEM
 
 using LinearAlgebra
 using Random
