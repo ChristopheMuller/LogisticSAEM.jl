@@ -1,4 +1,4 @@
-module misaem
+module MiSAEM
 
 using LinearAlgebra
 using Random

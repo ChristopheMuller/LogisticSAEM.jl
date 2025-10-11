@@ -1,7 +1,7 @@
-# misaem.jl
+# MiSAEM.jl
 
-[![Build Status](https://github.com/ChristopheMuller/misaem.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/ChristopheMuller/misaem.jl/actions/workflows/CI.yml?query=branch%3Amain)
-[![](https://img.shields.io/badge/version-v1.0.0-blue)](https://github.com/ChristopheMuller/misaem.jl/releases)
+[![Build Status](https://github.com/ChristopheMuller/MiSAEM.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/ChristopheMuller/MiSAEM.jl/actions/workflows/CI.yml?query=branch%3Amain)
+[![](https://img.shields.io/badge/version-v1.0.0-blue)](https://github.com/ChristopheMuller/MiSAEM.jl/releases)
 [![](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 
@@ -35,14 +35,14 @@ Jiang, W., Josse, J., Lavielle, M., & TraumaBase Group. (2020). Logistic regress
 
 ## Contributing
 
-We welcome contributions! If you encounter any bugs, have feature requests, or want to contribute to the code, please open an issue or a pull request on our [GitHub repository](https://github.com/ChristopheMuller/misaem.jl).
+We welcome contributions! If you encounter any bugs, have feature requests, or want to contribute to the code, please open an issue or a pull request on our [GitHub repository](https://github.com/ChristopheMuller/MiSAEM.jl).
 
 ## Example
-Here is a basic example of how to use misaem.jl on a synthetic dataset with missing values.
+Here is a basic example of how to use MiSAEM.jl on a synthetic dataset with missing values.
 
 
 ```julia
-using misaem
+using MiSAEM
 using Random
 using Distributions
 using LinearAlgebra
@@ -72,14 +72,14 @@ missing_mask = rand(n_samples, n_features) .< prop_na
 X_missing[missing_mask] .= NaN
 
 # 3. Initialize and Fit the SAEM Model
-model = misaem.SAEMLogisticRegression(
+model = MiSAEM.SAEMLogisticRegression(
     random_state = 123,
     maxruns = 300, # Number of SAEM iterations
     var_cal = true # Calculate standard errors for coefficients
 )
 
 println("Fitting the SAEM model...")
-misaem.fit!(model, X_missing, y)
+MiSAEM.fit!(model, X_missing, y)
 println("... fitting complete.")
 
 # 4. Inspect the Results
@@ -108,9 +108,9 @@ X_new[3, 5] = NaN # Sample 3 is missing feature 5
 X_new[4, :] .= NaN # Sample 4 is missing all features
 
 # Predict class labels (0 or 1)
-predictions = misaem.predict(model, X_new)
+predictions = MiSAEM.predict(model, X_new)
 # Predict class probabilities
-pred_probs = misaem.predict_proba(model, X_new)
+pred_probs = MiSAEM.predict_proba(model, X_new)
 
 println("\nPredicted classes: ", predictions)
 println("Predicted probabilities for class 1: ", round.(pred_probs[:, 2], digits=3))
